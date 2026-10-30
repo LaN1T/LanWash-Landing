@@ -20,6 +20,8 @@ import {
   Mail,
   MapPin,
   Menu,
+  Moon,
+  Sun,
   QrCode,
   ScanLine,
   ShieldCheck,
@@ -37,7 +39,13 @@ import BookingGuide from './BookingGuide'
 import DevicePhone from './DevicePhone'
 
 type ModalType = 'download' | 'business' | 'preview' | 'register' | null
+type ThemeChoice = 'light' | 'dark'
 const asset = (path: string) => import.meta.env.BASE_URL + path
+function initialTheme(): ThemeChoice {
+  const saved = localStorage.getItem('lanwash.theme')
+  if (saved === 'light' || saved === 'dark') return saved
+  return 'light'
+}
 // Все клиентские экраны в порядке сценария: от карты до профиля. Снимки 720 × 1560 (экран A17).
 const clientScreens = [
   {
@@ -180,7 +188,7 @@ const faq = [
   ],
   [
     'Можно ли записаться на сайте?',
-    'Запись на сайте появится позже. Кнопка «Записаться на сайте — скоро» ведёт на lanwash.ru. Сейчас сценарий записи можно пройти в Android-приложении.',
+    'Да. Кнопка «Записаться на сайте» открывает веб-приложение app.lanwash.ru. Можно войти в тот же аккаунт, выбрать мойку, услуги и время.',
   ],
   [
     'На каких устройствах работает приложение?',
@@ -188,7 +196,7 @@ const faq = [
   ],
   [
     'Как оплатить визит?',
-    'Визит оплачивается на кассе мойки, уже с учётом бонусов: кассир сканирует QR записи и подтверждает оплату, после этого начисляется кешбэк. Если мойка продаёт абонементы, абонемент можно оплатить в приложении банковской картой через ЮKassa.',
+    'Визит оплачивается на кассе мойки, уже с учётом бонусов: кассир сканирует QR записи и подтверждает оплату, после этого начисляется кешбэк. Если мойка продаёт абонементы, их можно купить у кассира по личному QR.',
   ],
   [
     'Где хранятся мои данные?',
@@ -329,13 +337,21 @@ export default function App() {
   const [screen, setScreen] = useState(0)
   const [service, setService] = useState<'basic' | 'full'>('full')
   const [useBonus, setUseBonus] = useState(true)
+  const [bonusAmount, setBonusAmount] = useState(450)
   const [scrolled, setScrolled] = useState(false)
+  const [theme, setTheme] = useState<ThemeChoice>(initialTheme)
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    localStorage.setItem('lanwash.theme', theme)
+  }, [theme])
+  const bookingHref = `${siteConfig.bookingUrl}?theme=${theme}`
   const active = screens[screen] ?? screens[0]
   // Пример кошелька: 1 240 бонусов, списание до 30% чека, кешбэк 10% с денежной части.
   const balance = 1240
   const total = service === 'full' ? 1500 : 800
   const maxBonus = Math.min(balance, Math.floor(total * 0.3))
-  const bonus = useBonus ? maxBonus : 0
+  const bonus = useBonus ? Math.min(bonusAmount, maxBonus) : 0
+  const bonusPercent = maxBonus > 0 ? (bonus / maxBonus) * 100 : 0
   const cash = total - bonus
   const cashback = Math.floor(cash * 0.1)
   const number = (amount: number) => new Intl.NumberFormat('ru-RU').format(amount)
@@ -393,6 +409,14 @@ export default function App() {
             >
               Скачать <ArrowUpRight size={17} />
             </button>
+            <button
+              className="theme-toggle icon-button"
+              type="button"
+              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+              aria-label={theme === 'dark' ? 'Включить светлую тему' : 'Включить тёмную тему'}
+            >
+              {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
+            </button>
           </nav>
           <button
             className="menu-toggle icon-button"
@@ -430,9 +454,8 @@ export default function App() {
               </p>
               <div className="hero-actions">
                 <RustoreButton className="button button-primary button-large" />
-                <a className="button button-outline button-large" href={siteConfig.bookingUrl}>
-                  Записаться на сайте <span className="soon-badge">Скоро</span>{' '}
-                  <ArrowUpRight size={18} />
+                <a className="button button-outline button-large" href={bookingHref}>
+                  Записаться на сайте <ArrowUpRight size={18} />
                 </a>
                 <a className="text-link" href="#booking">
                   Как записаться <ArrowDown size={18} />
@@ -625,6 +648,30 @@ export default function App() {
                   />
                   <span className="switch-visual" aria-hidden="true" />
                 </label>
+                <div className="calc-bonus-range">
+                  <div>
+                    <span>Списываем бонусы</span>
+                    <strong>{number(bonus)}</strong>
+                  </div>
+                  <input
+                    type="range"
+                    min="0"
+                    max={maxBonus}
+                    step="10"
+                    value={bonus}
+                    disabled={!useBonus}
+                    aria-label="Бонусы к списанию"
+                    aria-valuetext={`${bonus} бонусов`}
+                    onChange={(event) => setBonusAmount(Number(event.target.value))}
+                    style={{
+                      background: `linear-gradient(to right, var(--blue) 0%, var(--blue) ${bonusPercent}%, var(--line) ${bonusPercent}%, var(--line) 100%)`,
+                    }}
+                  />
+                  <div className="calc-bonus-limits" aria-hidden="true">
+                    <span>0</span>
+                    <span>{number(maxBonus)}</span>
+                  </div>
+                </div>
                 <dl className="calc-lines">
                   <div>
                     <dt>{service === 'full' ? 'Комплексная мойка' : 'Базовая мойка'}</dt>

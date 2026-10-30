@@ -4,6 +4,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#2364e4" />
+    <script>
+      ;(() => {
+        document.documentElement.dataset.theme =
+          localStorage.getItem('lanwash.theme') === 'dark' ? 'dark' : 'light'
+      })()
+    </script>
     <meta
       name="description"
       content="LanWash — мойки рядом, удобная запись и бонусы за каждый визит. Зарегистрируйтесь в Android-приложении LanWash."
