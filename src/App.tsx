@@ -37,14 +37,13 @@ import ApplyForm from './ApplyForm'
 import BusinessPage from './BusinessPage'
 import BookingGuide from './BookingGuide'
 import DevicePhone from './DevicePhone'
+import CookieNotice from './CookieNotice'
 
 type ModalType = 'download' | 'business' | 'preview' | 'register' | null
 type ThemeChoice = 'light' | 'dark'
 const asset = (path: string) => import.meta.env.BASE_URL + path
 function initialTheme(): ThemeChoice {
-  const saved = localStorage.getItem('lanwash.theme')
-  if (saved === 'light' || saved === 'dark') return saved
-  return 'light'
+  return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'
 }
 // Все клиентские экраны в порядке сценария: от карты до профиля. Снимки 720 × 1560 (экран A17).
 const clientScreens = [
@@ -343,6 +342,8 @@ export default function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme
     localStorage.setItem('lanwash.theme', theme)
+    const domain = window.location.hostname.endsWith('lanwash.ru') ? ';domain=.lanwash.ru' : ''
+    document.cookie = `lanwash.theme=${theme};path=/;max-age=31536000;SameSite=Lax${domain};Secure`
   }, [theme])
   const bookingHref = `${siteConfig.bookingUrl}?theme=${theme}`
   const active = screens[screen] ?? screens[0]
@@ -389,6 +390,7 @@ export default function App() {
       <a className="skip-link" href="#main">
         К содержанию
       </a>
+      <CookieNotice />
       <header className={'site-header' + (scrolled ? ' is-scrolled' : '')}>
         <div className="container header-inner">
           <Brand business={isBusiness} />
