@@ -6,7 +6,6 @@ import {
   Check,
   CircleAlert,
   Copy,
-  Download,
   ImagePlus,
   KeyRound,
   LoaderCircle,
@@ -18,6 +17,7 @@ import {
   X,
 } from 'lucide-react'
 import { siteConfig } from './config'
+import RustoreBadge from './RustoreBadge'
 import { readStorage, writeStorage } from './storage'
 import './apply-form.css'
 
@@ -681,14 +681,7 @@ export default function ApplyForm({ onLossChange }: { onLossChange: (loss: Apply
           ))}
         </div>
         <div className="apply-actions">
-          <a
-            className="button button-quiet"
-            href={siteConfig.businessRustoreUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Download size={18} /> «LanWash Бизнес» в RuStore
-          </a>
+          <RustoreBadge business />
           <button
             type="button"
             className="button button-primary"

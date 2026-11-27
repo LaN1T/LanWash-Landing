@@ -19,10 +19,10 @@ import {
 } from 'lucide-react'
 import './business.css'
 import DevicePhone from './DevicePhone'
+import RustoreBadge from './RustoreBadge'
 
 type BusinessPageProps = {
   onApply: () => void
-  onDownload: () => void
   clientUrl: string
 }
 
@@ -203,7 +203,7 @@ const faq = [
   ],
 ]
 
-export default function BusinessPage({ onApply, onDownload, clientUrl }: BusinessPageProps) {
+export default function BusinessPage({ onApply, clientUrl }: BusinessPageProps) {
   return (
     <main id="main" className="biz-main">
       <section className="biz-hero container" id="top">
@@ -470,9 +470,7 @@ export default function BusinessPage({ onApply, onDownload, clientUrl }: Busines
           </p>
         </div>
         <div className="biz-connect-actions">
-          <button className="button button-white button-large" type="button" onClick={onDownload}>
-            Скачать в RuStore <ArrowUpRight size={19} />
-          </button>
+          <RustoreBadge business />
           <button
             className="button biz-button-outline button-large"
             type="button"

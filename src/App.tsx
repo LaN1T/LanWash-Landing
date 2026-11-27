@@ -39,6 +39,7 @@ import DevicePhone from './DevicePhone'
 import CookieNotice from './CookieNotice'
 import { readChoice } from './analytics'
 import { writeStorage } from './storage'
+import RustoreBadge from './RustoreBadge'
 
 // Бизнес-страница и анкета — отдельные чанки: на клиентской версии (основная аудитория) их код
 // не грузится. Бизнес-версия начинает загрузку своей страницы сразу, анкету — в простое.
@@ -313,14 +314,8 @@ function Modal({
   )
 }
 
-function RustoreButton({ className = 'button button-primary' }: { className?: string }) {
-  const href =
-    siteConfig.audience === 'business' ? siteConfig.businessRustoreUrl : siteConfig.rustoreUrl
-  return (
-    <a className={className} href={href} target="_blank" rel="noopener noreferrer">
-      <Download size={19} /> Скачать в RuStore <ArrowUpRight size={18} />
-    </a>
-  )
+function RustoreButton(_props: { className?: string } = {}) {
+  return <RustoreBadge business={siteConfig.audience === 'business'} />
 }
 
 export default function App() {
@@ -474,7 +469,6 @@ export default function App() {
         <Suspense fallback={<main id="main" className="page-loading" />}>
           <BusinessPage
             onApply={() => open('business')}
-            onDownload={() => open('download')}
             clientUrl={siteConfig.clientUrl}
           />
         </Suspense>
