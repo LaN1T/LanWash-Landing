@@ -3044,3 +3044,9 @@ svg.lucide {
   width: 188px;
   height: 63px;
 }
+
+.cta-section .rustore-store-link {
+  margin-top: 16px;
+  outline: 1.5px solid rgb(255 255 255 / 85%);
+  outline-offset: 2px;
+}
